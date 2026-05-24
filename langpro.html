@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>LangPro — Révision langues pro</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #ffffff; --bg2: #f6f5f2; --bg3: #edece8;
+  --text: #1a1a18; --text2: #6b6b67; --text3: #a0a09a;
+  --border: rgba(0,0,0,0.11); --border2: rgba(0,0,0,0.2);
+  --r: 12px; --r-lg: 18px; --r-xl: 24px;
+  --blue-bg: #e6f1fb; --blue-text: #0c447c; --blue-bd: rgba(23,95,165,0.3);
+  --green-bg: #eaf3de; --green-text: #3b6d11; --green-bd: rgba(59,109,17,0.28);
+  --red-bg: #fcebeb; --red-text: #a32d2d; --red-bd: rgba(163,45,45,0.28);
+  --amber-bg: #faeeda; --amber-text: #854f0b; --amber-bd: rgba(133,79,11,0.28);
+  --purple-bg: #eeedfe; --purple-text: #3c3489; --purple-bd: rgba(83,74,183,0.28);
+  --teal-bg: #e1f5ee; --teal-text: #0f6e56; --teal-bd: rgba(15,110,86,0.28);
+  --sh: 0 1px 4px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.05);
+  --sh2: 0 2px 8px rgba(0,0,0,0.1), 0 8px 32px rgba(0,0,0,0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a; --bg2: #252523; --bg3: #2d2d2a;
+    --text: #f0efe9; --text2: #9b9b96; --text3: #6b6b67;
+    --border: rgba(255,255,255,0.09); --border2: rgba(255,255,255,0.17);
+    --blue-bg: #042c53; --blue-text: #85b7eb; --blue-bd: rgba(133,183,235,0.28);
+    --green-bg: #173404; --green-text: #97c459; --green-bd: rgba(151,196,89,0.28);
+    --red-bg: #501313; --red-text: #f09595; --red-bd: rgba(240,149,149,0.28);
+    --amber-bg: #412402; --amber-text: #ef9f27; --amber-bd: rgba(239,159,39,0.28);
+    --purple-bg: #26215c; --purple-text: #afa9ec; --purple-bd: rgba(175,169,236,0.28);
+    --teal-bg: #04342c; --teal-text: #5dcaa5; --teal-bd: rgba(93,202,165,0.28);
+  }
+}
+
+html { height: 100%; }
+body {
+  font-family: -apple-system, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg3); color: var(--text);
+  min-height: 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ── LAYOUT ── */
+.app { max-width: 780px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+
+/* ── HEADER ── */
+.header { text-align: center; margin-bottom: 2.5rem; }
+.header h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.8px; margin-bottom: 6px; }
+.header p { font-size: 15px; color: var(--text2); }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--green-bg); color: var(--green-text); border: 0.5px solid var(--green-bd); margin-left: 8px; vertical-align: middle; }
+.powered { font-size: 12px; color: var(--text3); margin-top: 5px; }
+
+/* ── CARD ── */
+.card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--r-lg); padding: 1.75rem; margin-bottom: 1.25rem; box-shadow: var(--sh); }
+.card-title { font-size: 17px; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; color: var(--text); flex-wrap: wrap; }
+
+/* ── SECTION LABEL ── */
+.slabel { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+
+/* ── FORM ── */
+.field { margin-bottom: 18px; }
+input[type=text], textarea {
+  width: 100%; font-family: inherit; font-size: 16px;
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: var(--r); padding: 12px 15px; color: var(--text); outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none; appearance: none;
+}
+input[type=text]:focus, textarea:focus { border-color: var(--blue-bd); box-shadow: 0 0 0 3px rgba(23,95,165,0.1); }
+textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+
+/* ── LANGUAGE SELECTOR ── */
+.lang-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.lang-card {
+  border: 2px solid var(--border);
+  border-radius: var(--r-lg); padding: 1.25rem;
+  background: var(--bg2); cursor: pointer; transition: all 0.18s;
+  text-align: center; user-select: none;
+}
+.lang-card:active { transform: scale(0.97); }
+.lang-card.active { border-color: var(--blue-bd); background: var(--blue-bg); }
+.lang-flag { font-size: 40px; margin-bottom: 8px; }
+.lang-name { font-size: 16px; font-weight: 700; color: var(--text); }
+.lang-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.lang-card.active .lang-name { color: var(--blue-text); }
+.lang-card.active .lang-sub { color: var(--blue-text); opacity: 0.7; }
+
+/* ── TABS ── */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.25rem; }
+.tab { padding: 13px; font-size: 15px; font-weight: 600; border: 0.5px solid var(--border2); border-radius: var(--r); background: var(--bg); color: var(--text2); cursor: pointer; transition: all 0.15s; font-family: inherit; box-shadow: var(--sh); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tab.active { background: var(--blue-bg); color: var(--blue-text); border-color: var(--blue-bd); }
+.tab:active { transform: scale(0.98); }
+
+/* ── LEVELS ── */
+.levels { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.lvl { padding: 8px 16px; font-size: 14px; font-weight: 600; border: 0.5px solid var(--border); border-radius: 30px; background: transparent; color: var(--text2); cursor: pointer; transition: all 0.15s; font-family: inherit; }
+.lvl.active { background: var(--green-bg); color: var(--green-text); border-color: var(--green-bd); }
+.lvl:active { transform: scale(0.96); }
+
+/* ── TOGGLE ROW ── */
+.toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.toggle-btn { padding: 10px; font-size: 14px; font-weight: 600; border: 0.5px solid var(--border); border-radius: var(--r); background: transparent; color: var(--text2); cursor: pointer; font-family: inherit; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.toggle-btn.active { background: var(--purple-bg); color: var(--purple-text); border-color: var(--purple-bd); }
+.toggle-btn:active { transform: scale(0.97); }
+
+/* ── TENSES ── */
+.tenses-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tense-chip { display: flex; align-items: center; gap: 6px; padding: 7px 13px; font-size: 13px; font-weight: 500; border: 0.5px solid var(--border); border-radius: 30px; background: transparent; color: var(--text2); cursor: pointer; font-family: inherit; transition: all 0.15s; user-select: none; }
+.tense-chip input[type=checkbox] { display: none; }
+.tense-chip.checked { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-bd); }
+.tense-check { width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; }
+
+/* ── PHRASE BOX ── */
+.phrase-box { font-size: 22px; font-weight: 600; padding: 1.5rem; background: var(--bg2); border-radius: var(--r); margin-bottom: 1rem; min-height: 80px; line-height: 1.5; border: 0.5px solid var(--border); }
+.phrase-box.placeholder { font-size: 15px; font-weight: 400; color: var(--text3); }
+
+/* ── BUTTONS ── */
+.btn { padding: 11px 20px; font-size: 15px; font-weight: 600; border: 0.5px solid var(--border2); border-radius: var(--r); background: var(--bg); color: var(--text); cursor: pointer; transition: all 0.15s; font-family: inherit; display: inline-flex; align-items: center; gap: 7px; box-shadow: var(--sh); -webkit-appearance: none; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--blue-bg); color: var(--blue-text); border-color: var(--blue-bd); }
+.btn-success { background: var(--green-bg); color: var(--green-text); border-color: var(--green-bd); }
+.btn-amber { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-bd); }
+.btn-danger { background: var(--red-bg); color: var(--red-text); border-color: var(--red-bd); }
+.btn-full { width: 100%; justify-content: center; }
+
+/* ── MIC BUTTON ── */
+.mic-btn { width: 100%; padding: 18px; font-size: 17px; font-weight: 700; border: 0.5px solid var(--border2); border-radius: var(--r-lg); background: var(--bg); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; font-family: inherit; transition: all 0.15s; box-shadow: var(--sh2); -webkit-appearance: none; }
+.mic-btn:disabled { opacity: 0.38; cursor: not-allowed; box-shadow: none; }
+.mic-btn.rec { background: var(--red-bg); color: var(--red-text); border-color: var(--red-bd); box-shadow: 0 0 0 4px rgba(163,45,45,0.12); }
+.mic-btn:active:not(:disabled) { transform: scale(0.98); }
+
+/* ── DOT ── */
+.dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.dot.pulse { animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+/* ── STATUS ── */
+.status { font-size: 14px; color: var(--text2); padding: 8px 0; min-height: 30px; display: flex; align-items: center; gap: 8px; }
+.spin { width: 16px; height: 16px; border: 2.5px solid var(--border2); border-top-color: var(--blue-text); border-radius: 50%; animation: spin 0.6s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── TRANSCRIPT ZONE ── */
+.rec-zone { display: none; margin-top: 14px; }
+.rec-zone.visible { display: block; }
+.transcript-preview { width: 100%; background: var(--bg2); border: 1.5px solid var(--blue-bd); border-radius: var(--r); padding: 12px 15px; font-size: 16px; font-weight: 500; margin-bottom: 12px; color: var(--text); font-family: inherit; outline: none; resize: none; line-height: 1.5; -webkit-appearance: none; }
+.transcript-preview:focus { border-color: var(--blue-text); box-shadow: 0 0 0 3px rgba(23,95,165,0.1); }
+.edit-hint { font-size: 12px; color: var(--text3); margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+.rec-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ── FEEDBACK ── */
+.feedback { margin-top: 1.25rem; padding: 1.25rem 1.5rem; border-radius: var(--r); border: 0.5px solid var(--border); font-size: 15px; line-height: 1.8; background: var(--bg2); display: none; }
+.feedback.show { display: block; }
+.fb-transcript { font-weight: 700; font-size: 14px; color: var(--text2); margin-bottom: 10px; padding-bottom: 10px; border-bottom: 0.5px solid var(--border); }
+
+/* ── CHAT ── */
+.chat-log { border: 0.5px solid var(--border); border-radius: var(--r); min-height: 220px; max-height: 400px; overflow-y: auto; padding: 16px; margin-bottom: 1.25rem; background: var(--bg2); -webkit-overflow-scrolling: touch; }
+.chat-empty { font-size: 14px; color: var(--text3); }
+.msg { margin-bottom: 18px; }
+.msg:last-child { margin-bottom: 0; }
+.msg .who { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 5px; }
+.msg.ai .who { color: var(--blue-text); }
+.msg.me .who { color: var(--green-text); }
+.msg .es { font-weight: 600; font-size: 16px; line-height: 1.5; }
+.msg .fr { font-size: 14px; color: var(--text2); margin-top: 3px; }
+.msg .corr { font-size: 14px; color: var(--amber-text); margin-top: 5px; }
+
+/* ── ROW ── */
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+
+/* ── PROFILE CHIP ── */
+.profile-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); background: var(--bg2); border: 0.5px solid var(--border); border-radius: 30px; padding: 5px 12px; cursor: pointer; margin-left: auto; white-space: nowrap; overflow: hidden; max-width: 200px; text-overflow: ellipsis; }
+.profile-chip:active { opacity: 0.7; }
+
+/* ── HINT ── */
+.hint { font-size: 13px; color: var(--text3); margin-top: 10px; line-height: 1.6; }
+.hint a { color: var(--blue-text); }
+
+/* ── SCREENS ── */
+#screen-lang, #screen-setup, #screen-main { display: none; }
+#screen-lang.visible, #screen-setup.visible, #screen-main.visible { display: block; }
+
+/* ── LANG HEADER in main ── */
+.lang-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 20px; background: var(--teal-bg); color: var(--teal-text); border: 0.5px solid var(--teal-bd); cursor: pointer; }
+.lang-pill:active { opacity: 0.7; }
+
+/* iPad-specific: bigger touch targets */
+@media (min-width: 768px) {
+  .app { padding: 2.5rem 2rem 4rem; }
+  .lvl { padding: 10px 20px; font-size: 15px; }
+  .tense-chip { padding: 9px 16px; font-size: 14px; }
+  .phrase-box { font-size: 24px; }
+  .mic-btn { padding: 22px; font-size: 19px; }
+  .chat-log { max-height: 480px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>🎓 LangPro <span class="badge">100% Gratuit</span></h1>
+    <p>Révision langues professionnelles · Exercices vocaux personnalisés</p>
+    <p class="powered">Propulsé par Puter.js · Sans clé API · Sans inscription · iPad &amp; desktop</p>
+  </div>
+
+  <!-- ÉCRAN 1 : Choix de la langue -->
+  <div id="screen-lang">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-world"></i> Quelle langue veux-tu apprendre ?</div>
+      <div class="lang-selector">
+        <div class="lang-card" id="lc-es" onclick="selectLang('es')">
+          <div class="lang-flag">🇪🇸</div>
+          <div class="lang-name">Espagnol</div>
+          <div class="lang-sub">Español</div>
+        </div>
+        <div class="lang-card" id="lc-en" onclick="selectLang('en')">
+          <div class="lang-flag">🇬🇧</div>
+          <div class="lang-name">Anglais</div>
+          <div class="lang-sub">English</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="lang-next-btn" onclick="goToSetup()" disabled style="opacity:0.4;">
+        <i class="ti ti-arrow-right"></i> Continuer
+      </button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 2 : Profil -->
+  <div id="screen-setup">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-user-circle"></i> Ton profil professionnel</div>
+      <div class="field">
+        <div class="slabel">Ton métier, secteur et contexte de travail</div>
+        <textarea id="job" placeholder="Ex : Je suis chef de projet BTP, je travaille avec des équipes espagnoles/anglophones sur des chantiers. J'ai besoin de négocier des délais, commander des matériaux, animer des réunions..."></textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveProfile()"><i class="ti ti-check"></i> Enregistrer</button>
+        <button class="btn" id="cancel-setup-btn" onclick="cancelSetup()" style="display:none;"><i class="ti ti-x"></i> Annuler</button>
+        <button class="btn" onclick="goToLang()" style="margin-left:auto;font-size:13px;"><i class="ti ti-language"></i> Changer de langue</button>
+      </div>
+      <p class="hint">Aucune inscription, aucune clé API. Utilise <a href="https://puter.com" target="_blank">Puter.js</a> + Gemini gratuitement.<br>⚠️ Utilise <strong>Safari sur iPad</strong> ou Chrome/Edge sur desktop pour le micro.</p>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 3 : App principale -->
+  <div id="screen-main">
+
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap;">
+      <div class="tabs" style="flex:1;margin-bottom:0;">
+        <button class="tab active" id="t1" onclick="goTab(1)"><i class="ti ti-pencil"></i> Phrases</button>
+        <button class="tab" id="t2" onclick="goTab(2)"><i class="ti ti-messages"></i> Conversation</button>
+      </div>
+      <div id="lang-pill-display" class="lang-pill" onclick="goToLang()" title="Changer de langue"></div>
+    </div>
+
+    <!-- PANEL 1 : Phrases -->
+    <div id="p1" class="card">
+      <div class="card-title">
+        <i class="ti ti-pencil"></i> <span id="p1-title">Traduis en espagnol</span>
+        <button class="profile-chip" id="profile-chip-1" onclick="editProfile()"><i class="ti ti-settings"></i> <span id="pclabel1">Modifier profil</span></button>
+      </div>
+
+      <div class="field">
+        <div class="slabel">Niveau</div>
+        <div class="levels" id="lvls1">
+          <button class="lvl active" onclick="setLvl(1,'Débutant')">Débutant</button>
+          <button class="lvl" onclick="setLvl(1,'Intermédiaire')">Intermédiaire</button>
+          <button class="lvl" onclick="setLvl(1,'Avancé')">Avancé</button>
+          <button class="lvl" onclick="setLvl(1,'Expert')">Expert</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="slabel">Longueur</div>
+        <div class="toggle-row">
+          <button class="toggle-btn active" id="len-short" onclick="setLen('courte')"><i class="ti ti-align-left"></i> Courte</button>
+          <button class="toggle-btn" id="len-long" onclick="setLen('longue')"><i class="ti ti-align-justified"></i> Longue</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="slabel">Temps verbaux <span style="font-weight:400;font-size:11px;color:var(--text3)">(vide = auto)</span></div>
+        <div class="tenses-grid" id="tenses-grid"></div>
+      </div>
+
+      <div class="field">
+        <div class="slabel">Thème suggéré <span style="font-weight:400;font-size:11px;color:var(--text3)">(optionnel)</span></div>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="theme1" placeholder="Ex : réunion, commande urgente..." />
+          <button class="btn btn-primary" onclick="genPhrase()"><i class="ti ti-refresh"></i></button>
+        </div>
+      </div>
+
+      <div id="phrase-box" class="phrase-box placeholder">Appuie sur "Générer" pour obtenir une phrase</div>
+      <div class="status" id="s1">Prêt</div>
+
+      <button class="mic-btn" id="mic1" onclick="startRec(1)" disabled>
+        <span class="dot" id="d1"></span>
+        <span id="ml1">Parle dans la langue cible</span>
+      </button>
+
+      <div class="rec-zone" id="rec-zone">
+        <div class="slabel" style="margin-top:14px;">Ta réponse</div>
+        <div class="edit-hint"><i class="ti ti-pencil" style="font-size:13px;"></i> Tu peux corriger avant de valider</div>
+        <textarea class="transcript-preview" id="transcript-preview" rows="2"></textarea>
+        <div class="rec-actions">
+          <button class="btn btn-amber btn-full" onclick="redoRec()"><i class="ti ti-refresh"></i> Refaire</button>
+          <button class="btn btn-success btn-full" onclick="validateAndAnalyze()"><i class="ti ti-check"></i> Valider</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="fb1"></div>
+
+      <div class="row">
+        <button class="btn btn-primary" onclick="genPhrase()"><i class="ti ti-refresh"></i> Nouvelle phrase</button>
+      </div>
+    </div>
+
+    <!-- PANEL 2 : Conversation -->
+    <div id="p2" class="card" style="display:none;">
+      <div class="card-title">
+        <i class="ti ti-messages"></i> <span id="p2-title">Conversation</span>
+        <button class="profile-chip" id="profile-chip-2" onclick="editProfile()"><i class="ti ti-settings"></i> <span id="pclabel2">Modifier profil</span></button>
+      </div>
+
+      <div class="field">
+        <div class="slabel">Niveau</div>
+        <div class="levels" id="lvls2">
+          <button class="lvl active" onclick="setLvl(2,'Débutant')">Débutant</button>
+          <button class="lvl" onclick="setLvl(2,'Intermédiaire')">Intermédiaire</button>
+          <button class="lvl" onclick="setLvl(2,'Avancé')">Avancé</button>
+          <button class="lvl" onclick="setLvl(2,'Expert')">Expert</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="slabel">Sujet <span style="font-weight:400;font-size:11px;color:var(--text3)">(optionnel)</span></div>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="topic2" placeholder="Ex : négocier un délai, accueillir un client..." />
+          <button class="btn btn-primary" onclick="startConvo()"><i class="ti ti-player-play"></i></button>
+        </div>
+      </div>
+
+      <div class="chat-log" id="chat">
+        <div class="chat-empty">Lance une conversation pour commencer.</div>
+      </div>
+
+      <div class="status" id="s2">Prêt</div>
+
+      <div style="display:flex;gap:10px;">
+        <button class="mic-btn" id="mic2" onclick="toggleMic(2)" disabled style="flex:1;">
+          <span class="dot" id="d2"></span>
+          <span id="ml2">Réponds dans la langue cible</span>
+        </button>
+        <button class="btn btn-danger" onclick="resetConvo()" title="Réinitialiser" style="padding:18px 16px;"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+
+  </div><!-- /screen-main -->
+</div><!-- /app -->
+
+<script src="https://js.puter.com/v2/"></script>
+<script>
+// ── STATE ──
+let lang = 'es';   // 'es' | 'en'
+let job = '';
+let lvl = { 1: 'Débutant', 2: 'Débutant' };
+let phraseLen = 'courte';
+let currentPhrase = '';
+let pendingTranscript = '';
+let convoHistory = [];
+let isRec = false;
+let recog = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+// ── LANG CONFIG ──
+const LANG_CONFIG = {
+  es: {
+    flag: '🇪🇸', name: 'Espagnol', srLang: 'es-ES',
+    pill: '🇪🇸 Espagnol',
+    p1Title: 'Traduis en espagnol',
+    p2Title: 'Conversation en espagnol',
+    micLabel1: 'Dis la phrase en espagnol',
+    micLabel2: 'Réponds en espagnol',
+    teacherRole: 'professeur d\'espagnol',
+    targetLang: 'espagnol',
+    tenses: [
+      { id:'presente', label:'Présent' },
+      { id:'pasado_comp', label:'Passé composé' },
+      { id:'imperfecto', label:'Imparfait' },
+      { id:'preterito', label:'Passé simple' },
+      { id:'futuro', label:'Futur simple' },
+      { id:'futuro_prox', label:'Futur proche' },
+      { id:'condicional', label:'Conditionnel' },
+      { id:'subjuntivo', label:'Subjonctif' },
+      { id:'imperativo', label:'Impératif' },
+      { id:'pluscuamperfecto', label:'Plus-que-parfait' },
+    ],
+    lvlDesc: {
+      'Débutant':      'présent simple uniquement, vocabulaire très basique',
+      'Intermédiaire': 'passé composé, imparfait, futur proche, vocabulaire professionnel courant',
+      'Avancé':        'subjonctif, conditionnel, futur simple, vocabulaire riche',
+      'Expert':        'toutes les formes verbales, idiomes, style naturel de locuteur natif'
+    }
+  },
+  en: {
+    flag: '🇬🇧', name: 'Anglais', srLang: 'en-GB',
+    pill: '🇬🇧 Anglais',
+    p1Title: 'Traduis en anglais',
+    p2Title: 'Conversation en anglais',
+    micLabel1: 'Dis la phrase en anglais',
+    micLabel2: 'Réponds en anglais',
+    teacherRole: 'professeur d\'anglais',
+    targetLang: 'anglais',
+    tenses: [
+      { id:'simple_present', label:'Présent simple' },
+      { id:'present_continuous', label:'Présent continu' },
+      { id:'simple_past', label:'Passé simple' },
+      { id:'past_continuous', label:'Passé continu' },
+      { id:'present_perfect', label:'Present perfect' },
+      { id:'past_perfect', label:'Past perfect' },
+      { id:'will_future', label:'Futur (will)' },
+      { id:'going_to', label:'Futur (going to)' },
+      { id:'conditional', label:'Conditionnel' },
+      { id:'passive', label:'Passif' },
+    ],
+    lvlDesc: {
+      'Débutant':      'simple present only, basic vocabulary',
+      'Intermédiaire': 'simple past, present perfect, going to, professional vocabulary',
+      'Avancé':        'passive voice, conditionals, advanced vocabulary',
+      'Expert':        'all tenses, idioms, natural native-speaker style'
+    }
+  }
+};
+
+// ── INIT ──
+(function init() {
+  try {
+    const savedLang = localStorage.getItem('langpro_lang');
+    const savedJob  = localStorage.getItem('langpro_job');
+    if (savedLang && LANG_CONFIG[savedLang]) lang = savedLang;
+    if (savedJob) {
+      job = savedJob;
+      document.getElementById('job').value = savedJob;
+    }
+  } catch(e) {}
+
+  if (job) {
+    applyLang();
+    showScreen('main');
+  } else if (lang) {
+    applyLang();
+    showScreen('setup');
+  } else {
+    showScreen('lang');
+  }
+})();
+
+// ── SCREENS ──
+function showScreen(s) {
+  ['lang','setup','main'].forEach(n => {
+    document.getElementById('screen-' + n).classList.toggle('visible', n === s);
+  });
+}
+
+function goToLang() { showScreen('lang'); updateLangCards(); }
+function goToSetup() { showScreen('setup'); }
+function cancelSetup() { showScreen('main'); }
+
+function updateLangCards() {
+  ['es','en'].forEach(l => {
+    document.getElementById('lc-' + l).classList.toggle('active', l === lang);
+  });
+  const nextBtn = document.getElementById('lang-next-btn');
+  nextBtn.disabled = false;
+  nextBtn.style.opacity = '1';
+}
+
+function selectLang(l) {
+  lang = l;
+  updateLangCards();
+}
+
+function goToSetup2() {
+  try { localStorage.setItem('langpro_lang', lang); } catch(e) {}
+  applyLang();
+  showScreen('setup');
+}
+// override button onclick
+document.getElementById('lang-next-btn').onclick = goToSetup2;
+
+function applyLang() {
+  const cfg = LANG_CONFIG[lang];
+  // titles
+  document.getElementById('p1-title').textContent = cfg.p1Title;
+  document.getElementById('p2-title').textContent = cfg.p2Title;
+  document.getElementById('ml1').textContent = cfg.micLabel1;
+  document.getElementById('ml2').textContent = cfg.micLabel2;
+  // lang pill
+  document.getElementById('lang-pill-display').textContent = cfg.pill;
+  // rebuild tenses
+  buildTenses(cfg.tenses);
+  // update lang cards highlight
+  ['es','en'].forEach(l => document.getElementById('lc-' + l).classList.toggle('active', l === lang));
+}
+
+function buildTenses(tenses) {
+  const grid = document.getElementById('tenses-grid');
+  grid.innerHTML = '';
+  tenses.forEach(t => {
+    const chip = document.createElement('label');
+    chip.className = 'tense-chip';
+    chip.dataset.id = t.id;
+    chip.innerHTML = `<input type="checkbox" value="${t.id}"><span class="tense-check"></span>${t.label}`;
+    chip.addEventListener('click', function(e) {
+      e.preventDefault();
+      chip.classList.toggle('checked');
+      chip.querySelector('.tense-check').textContent = chip.classList.contains('checked') ? '✓' : '';
+    });
+    grid.appendChild(chip);
+  });
+}
+
+function getSelectedTenses() {
+  return [...document.querySelectorAll('.tense-chip.checked')].map(c => c.querySelector('input').value);
+}
+
+// ── PROFILE ──
+function saveProfile() {
+  const j = document.getElementById('job').value.trim();
+  if (!j) { alert('Décris ton métier pour personnaliser les exercices.'); return; }
+  job = j;
+  try {
+    localStorage.setItem('langpro_job', job);
+    localStorage.setItem('langpro_lang', lang);
+  } catch(e) {}
+  showMain();
+}
+
+function showMain() {
+  showScreen('main');
+  applyLang();
+  const short = job.length > 45 ? job.slice(0, 45) + '…' : job;
+  ['1','2'].forEach(n => {
+    document.getElementById('profile-chip-' + n).title = job;
+    document.getElementById('pclabel' + n).textContent = short;
+  });
+  if (!SR) {
+    setS(1, '⚠️ Micro non disponible sur ce navigateur');
+    setS(2, '⚠️ Micro non disponible sur ce navigateur');
+  }
+}
+
+function editProfile() {
+  document.getElementById('cancel-setup-btn').style.display = 'inline-flex';
+  showScreen('setup');
+}
+
+function cancelSetup() { showScreen('main'); }
+
+// ── TABS ──
+function goTab(n) {
+  [1,2].forEach(i => {
+    document.getElementById('t'+i).classList.toggle('active', i===n);
+    document.getElementById('p'+i).style.display = i===n ? 'block' : 'none';
+  });
+}
+
+function setLvl(panel, l) {
+  lvl[panel] = l;
+  document.querySelectorAll('#lvls'+panel+' .lvl').forEach(b => b.classList.toggle('active', b.textContent === l));
+}
+
+function setLen(l) {
+  phraseLen = l;
+  document.getElementById('len-short').classList.toggle('active', l==='courte');
+  document.getElementById('len-long').classList.toggle('active', l==='longue');
+}
+
+// ── STATUS ──
+function setS(panel, txt, loading) {
+  const el = document.getElementById('s'+panel);
+  el.innerHTML = loading ? '<span class="spin"></span> ' + txt : txt;
+}
+
+function parseResp(r) {
+  if (typeof r === 'string') return r;
+  if (r?.message?.content?.[0]?.text) return r.message.content[0].text;
+  if (r?.text) return r.text;
+  return String(r);
+}
+
+// ── GENERATE PHRASE ──
+async function genPhrase() {
+  if (!job) return;
+  const cfg = LANG_CONFIG[lang];
+  setS(1, 'Génération...', true);
+  document.getElementById('fb1').classList.remove('show');
+  document.getElementById('rec-zone').classList.remove('visible');
+  document.getElementById('mic1').disabled = true;
+  pendingTranscript = '';
+
+  const theme = document.getElementById('theme1').value.trim();
+  const tenses = getSelectedTenses();
+  const tensesStr = tenses.length > 0
+    ? `Utilise OBLIGATOIREMENT un ou plusieurs de ces temps verbaux : ${tenses.join(', ')}.`
+    : `Adapte les temps verbaux au niveau ${lvl[1]} : ${cfg.lvlDesc[lvl[1]]}.`;
+  const lenInstr = phraseLen === 'longue'
+    ? 'Génère une phrase longue et complexe (2 propositions minimum, 15-25 mots).'
+    : 'Génère une phrase courte et simple (8-12 mots maximum).';
+
+  const prompt = `Tu es un ${cfg.teacherRole}. Contexte métier de l'élève : ${job}.
+Niveau : ${lvl[1]} — ${cfg.lvlDesc[lvl[1]]}.
+${lenInstr}
+${tensesStr}
+${theme ? 'Thème imposé : ' + theme + '.' : ''}
+Génère UNE seule phrase en français que cette personne pourrait dire dans son travail.
+Réponds UNIQUEMENT avec la phrase française, sans guillemets, sans explication, sans ponctuation finale.`;
+
+  try {
+    const r = await puter.ai.chat(prompt, { model: 'gemini-2.5-flash' });
+    currentPhrase = parseResp(r).trim();
+    const box = document.getElementById('phrase-box');
+    box.textContent = currentPhrase;
+    box.className = 'phrase-box';
+    document.getElementById('mic1').disabled = !SR;
+    document.getElementById('ml1').textContent = cfg.micLabel1;
+    setS(1, SR ? '✓ Prêt — ' + cfg.micLabel1.toLowerCase() : '⚠️ Micro non disponible');
+  } catch(e) {
+    setS(1, '❌ ' + e.message);
+  }
+}
+
+// ── RECORDING ──
+function startRec(panel) {
+  if (!SR) return;
+  if (isRec) { stopRec(); return; }
+  if (panel === 1) {
+    document.getElementById('rec-zone').classList.remove('visible');
+    document.getElementById('fb1').classList.remove('show');
+    pendingTranscript = '';
+  }
+
+  const cfg = LANG_CONFIG[lang];
+  recog = new SR();
+  recog.lang = cfg.srLang;
+  recog.continuous = false;
+  recog.interimResults = false;
+
+  recog.onstart = () => {
+    isRec = true;
+    document.getElementById('d'+panel).classList.add('pulse');
+    document.getElementById('mic'+panel).classList.add('rec');
+    document.getElementById('ml'+panel).textContent = 'Enregistrement... (appuie pour arrêter)';
+    setS(panel, 'Écoute...');
+  };
+  recog.onresult = e => {
+    const t = e.results[0][0].transcript;
+    isRec = false; resetMicBtn(panel);
+    if (panel === 1) showTranscriptPreview(t);
+    else handleReply(t);
+  };
+  recog.onerror = e => {
+    isRec = false; resetMicBtn(panel);
+    setS(panel, '❌ Erreur micro : ' + e.error);
+  };
+  recog.onend = () => { if (isRec) { isRec = false; resetMicBtn(panel); } };
+  recog.start();
+}
+
+function toggleMic(panel) { isRec ? stopRec() : startRec(panel); }
+function stopRec() { if (recog) recog.stop(); }
+
+function resetMicBtn(panel) {
+  isRec = false;
+  document.getElementById('d'+panel).classList.remove('pulse');
+  document.getElementById('mic'+panel).classList.remove('rec');
+  const cfg = LANG_CONFIG[lang];
+  document.getElementById('ml'+panel).textContent = panel === 1 ? cfg.micLabel1 : cfg.micLabel2;
+}
+
+function showTranscriptPreview(t) {
+  pendingTranscript = t;
+  document.getElementById('transcript-preview').value = t;
+  document.getElementById('rec-zone').classList.add('visible');
+  setS(1, 'Vérifie et corrige si besoin, puis valide');
+}
+
+function redoRec() {
+  pendingTranscript = '';
+  document.getElementById('rec-zone').classList.remove('visible');
+  setTimeout(() => startRec(1), 200);
+}
+
+function validateAndAnalyze() {
+  const edited = document.getElementById('transcript-preview').value.trim();
+  if (!edited) return;
+  document.getElementById('rec-zone').classList.remove('visible');
+  analyzePhrase(edited);
+}
+
+// ── ANALYZE ──
+async function analyzePhrase(transcript) {
+  const cfg = LANG_CONFIG[lang];
+  setS(1, 'Analyse...', true);
+  const fb = document.getElementById('fb1');
+  fb.classList.remove('show');
+
+  const tenses = getSelectedTenses();
+  const tensesCtx = tenses.length > 0 ? `Temps demandés : ${tenses.join(', ')}.` : '';
+
+  const prompt = `Tu es un ${cfg.teacherRole} bienveillant et précis.
+Contexte métier de l'élève : ${job}
+Niveau : ${lvl[1]}
+${tensesCtx}
+
+Phrase française à traduire : "${currentPhrase}"
+Ce que l'élève a dit (transcription vocale ${cfg.targetLang}) : "${transcript}"
+
+Analyse en 3 points :
+1. ✅ ou ❌ La traduction est-elle correcte ? Donne la version correcte si besoin.
+2. Erreurs précises (grammaire, vocabulaire, conjugaison, genre, temps verbaux).
+3. Encouragement court et conseil.
+
+Réponds en français, de façon concise et structurée.`;
+
+  try {
+    const r = await puter.ai.chat(prompt, { model: 'gemini-2.5-flash' });
+    const txt = parseResp(r).trim();
+    fb.innerHTML = `<div class="fb-transcript">📝 Tu as dit : "${transcript}"</div><div>${txt.replace(/\n/g,'<br>')}</div>`;
+    fb.classList.add('show');
+    setS(1, 'Analyse terminée — nouvelle phrase ?');
+  } catch(e) {
+    setS(1, '❌ ' + e.message);
+  }
+}
+
+// ── CONVERSATION ──
+async function startConvo() {
+  const cfg = LANG_CONFIG[lang];
+  convoHistory = [];
+  document.getElementById('chat').innerHTML = '';
+  setS(2, 'Démarrage...', true);
+  document.getElementById('mic2').disabled = true;
+
+  const topic = document.getElementById('topic2').value.trim();
+  const sys = `Tu joues le rôle d'un collègue ou interlocuteur ${cfg.targetLang} natif dans un contexte professionnel.
+Contexte métier : ${job}
+Niveau de l'élève : ${lvl[2]} — ${cfg.lvlDesc[lvl[2]]}
+RÈGLES STRICTES :
+- Parle TOUJOURS en ${cfg.targetLang}, adapté au niveau ${lvl[2]}
+- Après chaque réplique, donne la traduction française entre parenthèses sur la ligne suivante
+- Si l'élève fait une erreur notable, signale-la brièvement en français après la traduction
+- Format :
+[Réplique en ${cfg.targetLang}]
+(Traduction : [traduction française])
+[⚠️ Correction éventuelle en français]`;
+
+  const firstMsg = `${sys}\n\nLance la conversation.${topic ? ' Sujet : ' + topic + '.' : ' Choisis un sujet professionnel pertinent.'} Commence par une première phrase courte et naturelle.`;
+
+  try {
+    const r = await puter.ai.chat(firstMsg, { model: 'gemini-2.5-flash' });
+    const txt = parseResp(r).trim();
+    convoHistory.push({ role: 'system', content: sys });
+    convoHistory.push({ role: 'assistant', content: txt });
+    addMsg('ai', txt);
+    document.getElementById('mic2').disabled = !SR;
+    document.getElementById('ml2').textContent = cfg.micLabel2;
+    setS(2, SR ? '✓ À toi !' : '⚠️ Micro non disponible');
+  } catch(e) {
+    setS(2, '❌ ' + e.message);
+  }
+}
+
+async function handleReply(transcript) {
+  const cfg = LANG_CONFIG[lang];
+  setS(2, 'Traitement...', true);
+  addMsg('me', transcript);
+
+  const history = convoHistory.map(m => m.role + ': ' + m.content).join('\n\n');
+  const prompt = `${history}\n\nL'élève a répondu : "${transcript}"\n\nContinue la conversation naturellement en ${cfg.targetLang} niveau ${lvl[2]}.\nFormat :\n[Réplique ${cfg.targetLang}]\n(Traduction : [français])\n[⚠️ Correction si erreur notable]`;
+  convoHistory.push({ role: 'user', content: transcript });
+
+  try {
+    const r = await puter.ai.chat(prompt, { model: 'gemini-2.5-flash' });
+    const txt = parseResp(r).trim();
+    convoHistory.push({ role: 'assistant', content: txt });
+    addMsg('ai', txt);
+    setS(2, '✓ À toi !');
+  } catch(e) {
+    setS(2, '❌ ' + e.message);
+  }
+}
+
+function addMsg(role, raw) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'ai' ? 'ai' : 'me');
+  const lines = raw.split('\n').filter(l => l.trim());
+  let es = [], fr = '', corr = '';
+  lines.forEach(l => {
+    if (l.startsWith('(Traduction') || l.startsWith('(traduction')) fr = l;
+    else if (l.includes('⚠️') || l.startsWith('Correction') || l.startsWith('[Correction')) corr = l;
+    else es.push(l);
+  });
+  const cfg = LANG_CONFIG[lang];
+  div.innerHTML = `<div class="who">${role === 'ai' ? '🤖 IA (' + cfg.targetLang + ')' : '👤 Toi'}</div>
+<div class="es">${es.join(' ') || raw}</div>
+${fr ? '<div class="fr">'+fr+'</div>' : ''}
+${corr ? '<div class="corr">'+corr+'</div>' : ''}`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function resetConvo() {
+  convoHistory = [];
+  document.getElementById('chat').innerHTML = '<div class="chat-empty">Réinitialisé. Appuie sur ▶ pour démarrer.</div>';
+  document.getElementById('mic2').disabled = true;
+  setS(2, 'Prêt');
+}
+</script>
+</body>
+</html>
