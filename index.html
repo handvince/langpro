@@ -638,44 +638,111 @@ Réponds UNIQUEMENT avec la phrase française, sans guillemets, sans explication
 }
 
 // ── RECORDING ──
-function startRec(panel) {
-  if (!SR) return;
+let micPermissionGranted = false;
+
+async function requestMicPermission() {
+  if (micPermissionGranted) return true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop()); // libère immédiatement
+    micPermissionGranted = true;
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+async function startRec(panel) {
+  if (!SR) { setS(panel, '⚠️ Reconnaissance vocale non disponible sur ce navigateur'); return; }
   if (isRec) { stopRec(); return; }
+
   if (panel === 1) {
     document.getElementById('rec-zone').classList.remove('visible');
     document.getElementById('fb1').classList.remove('show');
     pendingTranscript = '';
   }
 
+  // Sur Safari iOS/iPadOS, demander la permission micro explicitement d'abord
+  setS(panel, 'Demande d\'accès au micro...', true);
+  const ok = await requestMicPermission();
+  if (!ok) {
+    setS(panel, '❌ Accès au micro refusé — vérifie les réglages Safari');
+    return;
+  }
+
   const cfg = LANG_CONFIG[lang];
+
+  // Petit délai pour laisser Safari libérer le stream getUserMedia
+  await new Promise(r => setTimeout(r, 150));
+
   recog = new SR();
   recog.lang = cfg.srLang;
   recog.continuous = false;
   recog.interimResults = false;
 
-  recog.onstart = () => {
-    isRec = true;
-    document.getElementById('d'+panel).classList.add('pulse');
-    document.getElementById('mic'+panel).classList.add('rec');
-    document.getElementById('ml'+panel).textContent = 'Enregistrement... (appuie pour arrêter)';
-    setS(panel, 'Écoute...');
-  };
-  recog.onresult = e => {
-    const t = e.results[0][0].transcript;
-    isRec = false; resetMicBtn(panel);
-    if (panel === 1) showTranscriptPreview(t);
-    else handleReply(t);
-  };
-  recog.onerror = e => {
-    isRec = false; resetMicBtn(panel);
-    setS(panel, '❌ Erreur micro : ' + e.error);
-  };
-  recog.onend = () => { if (isRec) { isRec = false; resetMicBtn(panel); } };
-  recog.start();
+  let started = false;
+  let retries = 0;
+
+  function doStart() {
+    try {
+      recog = new SR();
+      recog.lang = cfg.srLang;
+      recog.continuous = false;
+      recog.interimResults = false;
+
+      recog.onstart = () => {
+        started = true;
+        isRec = true;
+        document.getElementById('d'+panel).classList.add('pulse');
+        document.getElementById('mic'+panel).classList.add('rec');
+        document.getElementById('ml'+panel).textContent = 'Enregistrement... (appuie pour arrêter)';
+        setS(panel, '🎙️ Écoute en cours...');
+      };
+
+      recog.onresult = e => {
+        const t = e.results[0][0].transcript;
+        isRec = false; resetMicBtn(panel);
+        if (panel === 1) showTranscriptPreview(t);
+        else handleReply(t);
+      };
+
+      recog.onerror = e => {
+        isRec = false;
+        if (e.error === 'aborted' && !started && retries < 2) {
+          // Safari parfois abandonne au démarrage — on réessaie
+          retries++;
+          resetMicBtn(panel);
+          setTimeout(doStart, 400);
+          setS(panel, 'Démarrage du micro... (' + retries + '/2)');
+          return;
+        }
+        resetMicBtn(panel);
+        if (e.error === 'not-allowed') {
+          setS(panel, '❌ Micro refusé — autorise-le dans Réglages > Safari > Microphone');
+        } else if (e.error === 'aborted') {
+          setS(panel, '⚠️ Micro interrompu — réessaie en appuyant sur le bouton');
+        } else {
+          setS(panel, '❌ Erreur micro : ' + e.error + ' — réessaie');
+        }
+      };
+
+      recog.onend = () => {
+        if (isRec) { isRec = false; resetMicBtn(panel); }
+      };
+
+      recog.start();
+    } catch(err) {
+      isRec = false;
+      resetMicBtn(panel);
+      setS(panel, '❌ Impossible de démarrer le micro : ' + err.message);
+    }
+  }
+
+  doStart();
 }
 
 function toggleMic(panel) { isRec ? stopRec() : startRec(panel); }
-function stopRec() { if (recog) recog.stop(); }
+function stopRec() { if (recog) { try { recog.stop(); } catch(e) {} } }
 
 function resetMicBtn(panel) {
   isRec = false;
